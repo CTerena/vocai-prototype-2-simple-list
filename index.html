@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Directory - Simple List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+        
+        .agent-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            transition: box-shadow 0.2s;
+        }
+        
+        .agent-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+        }
+        
+        .agent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .agent-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        
+        .agent-role {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        .role-employee {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .role-manager {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .role-executive {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .agent-expertise {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .query-btn {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        
+        .query-btn:hover {
+            background: #357abd;
+        }
+        
+        .response-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-left: 3px solid #4a90e2;
+            border-radius: 4px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .response-box.show {
+            display: block;
+        }
+        
+        .response-text {
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #4a90e2;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Agent Directory</h1>
+        <p class="subtitle">Connect with organizational AI agents for instant knowledge</p>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">8</div>
+                <div class="stat-label">Active Agents</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">247</div>
+                <div class="stat-label">Queries Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">1.4s</div>
+                <div class="stat-label">Avg Response</div>
+            </div>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search agents by name or expertise...">
+        </div>
+        
+        <div id="agentList"></div>
+    </div>
+
+    <script>
+        const agents = [
+            { name: 'Alice Agent', role: 'employee', expertise: 'Frontend Development, React, UX Design' },
+            { name: 'Bob Agent', role: 'employee', expertise: 'Backend Development, Python, APIs' },
+            { name: 'Carol Manager', role: 'manager', expertise: 'Product Strategy, Team Leadership' },
+            { name: 'David Executive', role: 'executive', expertise: 'Vision Setting, Culture Building' },
+            { name: 'Eve Agent', role: 'employee', expertise: 'Data Analysis, Machine Learning' },
+            { name: 'Frank Agent', role: 'employee', expertise: 'DevOps, Cloud Infrastructure' },
+            { name: 'Grace Manager', role: 'manager', expertise: 'Sales Strategy, Customer Success' },
+            { name: 'Henry Agent', role: 'employee', expertise: 'Quality Assurance, Testing' }
+        ];
+
+        function renderAgents(filteredAgents = agents) {
+            const agentList = document.getElementById('agentList');
+            agentList.innerHTML = '';
+            
+            filteredAgents.forEach((agent, index) => {
+                const card = document.createElement('div');
+                card.className = 'agent-card';
+                card.innerHTML = `
+                    <div class="agent-header">
+                        <span class="agent-name">${agent.name}</span>
+                        <span class="agent-role role-${agent.role}">${agent.role.toUpperCase()}</span>
+                    </div>
+                    <div class="agent-expertise">Expertise: ${agent.expertise}</div>
+                    <button class="query-btn" onclick="queryAgent(${index})">Query Agent</button>
+                    <div class="response-box" id="response-${index}">
+                        <div class="response-text"></div>
+                    </div>
+                `;
+                agentList.appendChild(card);
+            });
+        }
+
+        function queryAgent(index) {
+            const responseBox = document.getElementById(`response-${index}`);
+            const responseText = responseBox.querySelector('.response-text');
+            
+            if (responseBox.classList.contains('show')) {
+                responseBox.classList.remove('show');
+            } else {
+                // Hide all other responses
+                document.querySelectorAll('.response-box').forEach(box => {
+                    box.classList.remove('show');
+                });
+                
+                const responses = [
+                    "I can help with that! Based on my knowledge base, I recommend checking our project documentation.",
+                    "Great question! Let me connect you with relevant team resources and recent updates.",
+                    "I've analyzed the team's current workload. Here's what I found...",
+                    "Based on past projects, here are the best practices we've documented.",
+                    "I can coordinate with other agents to gather comprehensive information on this topic."
+                ];
+                
+                responseText.textContent = responses[Math.floor(Math.random() * responses.length)];
+                responseBox.classList.add('show');
+            }
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = agents.filter(agent => 
+                agent.name.toLowerCase().includes(searchTerm) || 
+                agent.expertise.toLowerCase().includes(searchTerm)
+            );
+            renderAgents(filtered);
+        });
+
+        // Initial render
+        renderAgents();
+    </script>
+</body>
+</html>
